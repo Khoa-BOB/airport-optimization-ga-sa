@@ -1,7 +1,7 @@
 import csv
 import numpy as np
 import city_generator
-import genetic_algoritm
+from genetic_algorithm import AirportGA
 import simulated_annealing
 
 def load_inputs(filename="inputs.csv"):
@@ -10,10 +10,12 @@ def load_inputs(filename="inputs.csv"):
 
 def main():
     inputs = load_inputs()
-    for ip in inputs:
-        cities = city_generator.generate_n_cities(int(ip[0]))
+    for no_cities, no_airports in inputs:
+        cities = city_generator.generate_n_cities(int(no_cities))
 
         # Perfrom Genetic Algorithm
+        airport_GA = AirportGA(cities=cities, K=int(no_airports), bounds=(0.0, 100.0, 0.0, 100.0))
+        print(airport_GA.run())
 
         # Perform Simulated Annealing
         
