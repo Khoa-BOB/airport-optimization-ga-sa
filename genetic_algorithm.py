@@ -1,6 +1,7 @@
 from citi_class import City
 import numpy as np
 from dataclasses import dataclass
+import time
 
 # -------- GA for Airport placement --------
 class AirportGA:
@@ -41,6 +42,8 @@ class AirportGA:
 
     # -------- Public API --------
     def run(self, verbose=True):
+        start_time = time.time()
+
         fitness = self._evaluate_population(self.population)
         best_idx = np.argmin(fitness)
         best = self.population[best_idx].copy()
@@ -77,7 +80,8 @@ class AirportGA:
             if verbose and ((g % max(1, self.generations // 10) == 0) or g == self.generations - 1):
                 print(f"Gen {g:4d} | best cost = {best_fit:.6f}")
 
-        return best.reshape(self.K, 2), best_fit
+        elapsed_time = time.time() - start_time
+        return best.reshape(self.K, 2), best_fit, elapsed_time
 
     # -------- Core GA ops --------
     def _init_population(self):

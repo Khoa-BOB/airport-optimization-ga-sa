@@ -2,7 +2,7 @@ import csv
 import numpy as np
 import city_generator
 from genetic_algorithm import AirportGA
-import simulated_annealing
+from simulated_annealing import AirportSA
 
 def load_inputs(filename="inputs.csv"):
     inputs = np.genfromtxt(filename, delimiter=",", skip_header=1)
@@ -18,7 +18,10 @@ def main():
         print(airport_GA.run())
 
         # Perform Simulated Annealing
-        
+        airport_SA = AirportSA(cities=cities, K=int(no_airports), bounds=(0.0, 100.0, 0.0, 100.0))
+        print(airport_SA.run())
+
+        break
    
 if __name__ == "__main__":
     main()

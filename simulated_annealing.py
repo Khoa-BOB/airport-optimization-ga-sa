@@ -2,12 +2,13 @@ from citi_class import City
 from dataclasses import dataclass
 import numpy as np
 import math
+import time
 
 # -------- Simulated Annealing for Airport placement --------
 class AirportSA:
     """
     Objective:
-      Minimize sum_i demand_i * distance(city_i, nearest_airport)
+      Minimize sum_i (city_i, nearest_airport)
 
     Representation (solution vector):
       [x1, y1, x2, y2, ..., xK, yK]  (length = 2K)
@@ -16,18 +17,18 @@ class AirportSA:
     """
     def __init__(
         self,
-        cities,                    # list[City] or np.ndarray(N,3)-> x,y,demand
+        cities,                    # list[City] or np.ndarray(N,2)
         K,                         # number of airports
         bounds,                    # (x_min, x_max, y_min, y_max)
         initial_temp=1_000.0,
         stop_temp=1e-3,
         cooling_rate=0.995,        # T <- T * cooling_rate per step
         step_size=2.0,             # std dev for Gaussian perturbation (coordinate units)
-        max_iter=50_000,
+        max_iter=5000,
         rng_seed=42,
         verbose=True,
     ):
-        self.cities = self._to_array(cities)      # (N,3)
+        self.cities = self._to_array(cities)      # (N,2): x,y
         self.K = int(K)
         self.bounds = bounds
         self.T = float(initial_temp)
@@ -46,7 +47,10 @@ class AirportSA:
 
     # ---------- Public API ----------
     def run(self):
+        start_time = time.time()
+
         it = 0
+        no_improvement = 0
         while self.T > self.T_min and it < self.max_iter:
             candidate = self._neighbor(self.current)
             cand_cost = self._cost(candidate)
@@ -57,15 +61,21 @@ class AirportSA:
                 self.current, self.current_cost = candidate, cand_cost
                 if cand_cost < self.best_cost:
                     self.best, self.best_cost = candidate.copy(), cand_cost
+                    no_improvement = 0
+                else:
+                    no_improvement += 1
+            else:
+                no_improvement += 1
 
             # Cool down
             self.T *= self.cooling
             it += 1
 
             if self.verbose and (it % max(1, self.max_iter // 10) == 0 or it == self.max_iter):
-                print(f"Iter {it:6d} | T={self.T:.4f} | best={self.best_cost:.6f}")
+                print(f"Iter {it:6d} | T={self.T:.4f} | best={self.best_cost:.6f} | stagnant={no_improvement}")
 
-        return self.best.reshape(self.K, 2), self.best_cost
+        elapsed_time = time.time() - start_time
+        return self.best.reshape(self.K, 2), self.best_cost, elapsed_time
 
     # ---------- Core mechanics ----------
     def _random_solution(self):
@@ -85,12 +95,12 @@ class AirportSA:
 
     def _cost(self, sol):
         airports = sol.reshape(self.K, 2)              # (K,2)
-        city_xy = self.cities[:, :2]                   # (N,2)
-        demand = self.cities[:, 2]                     # (N,)
+        city_xy = self.cities                  # (N,2)
+        
         # distances from each city to each airport -> (N,K)
         dists = np.linalg.norm(city_xy[:, None, :] - airports[None, :, :], axis=-1)
         nearest = np.min(dists, axis=1)                # (N,)
-        return float(np.sum(nearest * demand))
+        return float(np.sum(nearest))
 
     def _clip(self, sol):
         x_min, x_max, y_min, y_max = self.bounds
@@ -102,11 +112,8 @@ class AirportSA:
     @staticmethod
     def _to_array(cities):
         if isinstance(cities, np.ndarray):
-            if cities.shape[1] == 2:  # no demand provided
-                demand = np.ones((cities.shape[0], 1), dtype=float)
-                return np.hstack([cities.astype(float), demand])
             return cities.astype(float)
-        return np.array([[c.x, c.y, c.demand] for c in cities], dtype=float)
+        return np.array([[c.x, c.y] for c in cities], dtype=float)
 
 # ---------- Example usage ----------
 # if __name__ == "__main__":
