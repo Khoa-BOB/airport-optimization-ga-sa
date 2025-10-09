@@ -13,8 +13,10 @@ def load_inputs(filename="inputs.csv"):
 def main():
     inputs = load_inputs()
     GA_performances = []
+    GA_convergence_histories = []
 
     SA_performances = []
+    SA_convergence_histories = []
 
 
     for no_cities, no_airports in inputs:
@@ -25,23 +27,25 @@ def main():
 
         # Perfrom Genetic Algorithm
         airport_GA = AirportGA(cities=cities, K=n, bounds=(0.0, 100.0, 0.0, 100.0))
-        _, best_distance_GA, timelapse_GA = airport_GA.run()
+        _, best_distance_GA, timelapse_GA, convergence_GA = airport_GA.run()
 
         # Calculate accuracy and normalized time for GA
         accuracy_GA = best_distance_GA / (N*n)
         normalized_time_GA = timelapse_GA / (N*n)
         GA_performances.append((best_distance_GA, accuracy_GA, timelapse_GA, normalized_time_GA))
+        GA_convergence_histories.append(convergence_GA)
 
 
         # Perform Simulated Annealing
         airport_SA = AirportSA(cities=cities, K=n, bounds=(0.0, 100.0, 0.0, 100.0))
-        _, best_distance_SA, timelapse_SA = airport_SA.run()
-        
+        _, best_distance_SA, timelapse_SA, convergence_SA = airport_SA.run()
+
 
         # Calculate accuracy and normalized time for SA
         accuracy_SA = best_distance_SA / (N*n)
         normalized_time_SA = timelapse_SA / (N*n)
         SA_performances.append((best_distance_SA, accuracy_SA, timelapse_SA, normalized_time_SA))
+        SA_convergence_histories.append(convergence_SA)
 
 
     # Calculate statistic
@@ -88,9 +92,19 @@ def main():
         writer.writerow(["Genetic Algorithm", GA_accuracy_mean, GA_accuracy_std, GA_time_mean, GA_time_std])
         writer.writerow(["Simulated Annealing", SA_accuracy_mean, SA_accuracy_std, SA_time_mean, SA_time_std])
 
-    
-        
-        
+    # Save convergence histories
+    import pickle
+    with open(RESULT_DIR+"GA_convergence_histories.pkl", "wb") as f:
+        pickle.dump(GA_convergence_histories, f)
+
+    with open(RESULT_DIR+"SA_convergence_histories.pkl", "wb") as f:
+        pickle.dump(SA_convergence_histories, f)
+
+    print(f"\nSaved {len(GA_convergence_histories)} GA convergence histories")
+    print(f"Saved {len(SA_convergence_histories)} SA convergence histories")
+
+
+
 
 
 

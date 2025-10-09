@@ -49,6 +49,9 @@ class AirportSA:
     def run(self):
         start_time = time.time()
 
+        # Track convergence history
+        convergence_history = [self.best_cost]
+
         it = 0
         no_improvement = 0
         while self.T > self.T_min and it < self.max_iter:
@@ -71,11 +74,14 @@ class AirportSA:
             self.T *= self.cooling
             it += 1
 
+            # Store convergence history
+            convergence_history.append(self.best_cost)
+
             if self.verbose and (it % max(1, self.max_iter // 10) == 0 or it == self.max_iter):
                 print(f"Iter {it:6d} | T={self.T:.4f} | best={self.best_cost:.6f} | stagnant={no_improvement}")
 
         elapsed_time = time.time() - start_time
-        return self.best.reshape(self.K, 2), self.best_cost, elapsed_time
+        return self.best.reshape(self.K, 2), self.best_cost, elapsed_time, convergence_history
 
     # ---------- Core mechanics ----------
     def _random_solution(self):

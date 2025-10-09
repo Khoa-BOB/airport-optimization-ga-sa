@@ -49,6 +49,9 @@ class AirportGA:
         best = self.population[best_idx].copy()
         best_fit = fitness[best_idx]
 
+        # Track convergence history
+        convergence_history = [best_fit]
+
         for g in range(self.generations):
             new_pop = []
 
@@ -77,11 +80,14 @@ class AirportGA:
             if gen_best_fit < best_fit:
                 best, best_fit = gen_best, gen_best_fit
 
+            # Store convergence history
+            convergence_history.append(best_fit)
+
             if verbose and ((g % max(1, self.generations // 10) == 0) or g == self.generations - 1):
                 print(f"Gen {g:4d} | best cost = {best_fit:.6f}")
 
         elapsed_time = time.time() - start_time
-        return best.reshape(self.K, 2), best_fit, elapsed_time
+        return best.reshape(self.K, 2), best_fit, elapsed_time, convergence_history
 
     # -------- Core GA ops --------
     def _init_population(self):
