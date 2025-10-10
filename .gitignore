@@ -15,3 +15,6 @@ Thumbs.db
 
 # Jupyter notebook checkpoints
 .ipynb_checkpoints/
+
+# HPC folder
+HPC_Utilization/
