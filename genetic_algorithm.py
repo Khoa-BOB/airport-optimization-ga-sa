@@ -1,4 +1,3 @@
-from citi_class import City
 import numpy as np
 from dataclasses import dataclass
 import time
