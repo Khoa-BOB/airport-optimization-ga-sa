@@ -34,7 +34,7 @@ def process_single_instance(args):
         bounds=(0.0, 100.0, 0.0, 100.0),
         rng_seed=rng_seed + idx
     )
-    _, best_distance_GA, timelapse_GA, convergence_GA = airport_GA.run(verbose=False)
+    _, best_distance_GA, timelapse_GA, convergence_GA = airport_GA.run(verbose=verbose)
 
     # Calculate accuracy and normalized time for GA
     accuracy_GA = best_distance_GA / (N*n)
@@ -47,7 +47,7 @@ def process_single_instance(args):
         K=n,
         bounds=(0.0, 100.0, 0.0, 100.0),
         rng_seed=rng_seed + idx,
-        verbose=False
+        verbose=verbose
     )
     _, best_distance_SA, timelapse_SA, convergence_SA = airport_SA.run()
 
