@@ -52,11 +52,11 @@ def plot_convergence(convergence_histories, algorithm_name, output_file=None, al
     plt.grid(True, alpha=0.3, linestyle='--')
     plt.legend(fontsize=12, loc='upper right')
 
-    # Use log scale for y-axis if the range is large
-    y_range = plt.ylim()
-    if y_range[1] / y_range[0] > 100:
-        plt.yscale('log')
-        plt.ylabel('Best Fitness (Total Distance) - Log Scale', fontsize=14)
+    # Format y-axis with appropriate tick intervals
+    from matplotlib.ticker import MaxNLocator
+    ax = plt.gca()
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=10, integer=False))
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f'{int(y):,}'))
 
     plt.tight_layout()
 
@@ -232,42 +232,42 @@ def main():
     print("\nGenerating GA convergence plot...")
     plot_convergence(ga_convergences,
                     "Genetic Algorithm",
-                    output_file="Results/GA_convergence_plot.png",
+                    output_file="Output_Image/GA_convergence_plot.png",
                     color='blue')
 
     # Plot SA convergence curves
     print("Generating SA convergence plot...")
     plot_convergence(sa_convergences,
                     "Simulated Annealing",
-                    output_file="Results/SA_convergence_plot.png",
+                    output_file="Output_Image/SA_convergence_plot.png",
                     color='green')
 
     # Plot side-by-side comparison
     print("Generating comparison plot...")
     plot_convergence_comparison(ga_convergences,
                                sa_convergences,
-                               output_file="Results/convergence_comparison.png")
+                               output_file="Output_Image/convergence_comparison.png")
 
     # Plot performance statistics
-    print("Generating GA performance statistics...")
-    plot_performance_statistics("Results/GA_performances.csv",
-                               "Genetic Algorithm",
-                               output_file="Results/GA_statistics.png")
+    # print("Generating GA performance statistics...")
+    # plot_performance_statistics("Results/GA_performances.csv",
+    #                            "Genetic Algorithm",
+    #                            output_file="Output_Image/GA_statistics.png")
 
-    print("Generating SA performance statistics...")
-    plot_performance_statistics("Results/SA_performances.csv",
-                               "Simulated Annealing",
-                               output_file="Results/SA_statistics.png")
+    # print("Generating SA performance statistics...")
+    # plot_performance_statistics("Results/SA_performances.csv",
+    #                            "Simulated Annealing",
+    #                            output_file="Output_Image/SA_statistics.png")
 
     print("\n" + "="*70)
     print("All plots generated successfully!")
     print("="*70)
     print("\nGenerated files:")
-    print("  - Results/GA_convergence_plot.png")
-    print("  - Results/SA_convergence_plot.png")
-    print("  - Results/convergence_comparison.png")
-    print("  - Results/GA_statistics.png")
-    print("  - Results/SA_statistics.png")
+    print("  - Output_Image/GA_convergence_plot.png")
+    print("  - Output_Image/SA_convergence_plot.png")
+    print("  - Output_Image/convergence_comparison.png")
+    print("  - Output_Image/GA_statistics.png")
+    print("  - Output_Image/SA_statistics.png")
     print()
 
 if __name__ == "__main__":
